@@ -6,27 +6,12 @@ The pipeline compares four feature-selection / dimensionality-reduction methods 
 
 ## Data
 
-Public NSCLC meta-dataset (Lim et al., *Sci. Data* 2018), Figshare: https://doi.org/10.6084/m9.figshare.5350321 (1,118 samples, 925 NSCLC / 193 normal, 10,077 genes). The paper uses the version **without ComBat** correction.
+Public NSCLC meta-dataset (Lim et al., *Sci. Data* 2018), Figshare: https://doi.org/10.6084/m9.figshare.5350321 (1,118 samples, 925 NSCLC / 193 normal, 10,077 genes). 
 
-Convert it to a Parquet file with samples in rows, gene columns, and a binary `label` column (1 = NSCLC, 0 = normal), saved as `nocombat_raw.parquet`. The data are **not** included in this repository.
-
-## Setup
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-java -version            # Java 17 needed by PySpark
-```
+Convert it to a Parquet file with samples in rows, gene columns, and a binary `label` column (1 = NSCLC, 0 = normal). The data are **not** included in this repository.
 
 Start a local standalone Spark master and workers (the paper used 4 workers x 8 cores x 20 GiB on one computer):
 
-```bash
-export SPARK_HOME=/path/to/spark-4.0.1-bin-hadoop3
-$SPARK_HOME/sbin/start-master.sh
-for i in 1 2 3 4; do
-  SPARK_WORKER_CORES=8 SPARK_WORKER_MEMORY=20g $SPARK_HOME/sbin/start-worker.sh spark://127.0.0.1:7077
-done
-```
 
 (The default master is `spark://127.0.0.1:7077`; change it with `SPARK_MASTER`. `SPARK_MASTER=local[*]` also works for a quick test.)
 
@@ -57,21 +42,7 @@ python scripts/make_report.py --results $RESULTS_DIR --out report
 
 Produces the mean ± SD tables, per-seed metrics, ROC/PR curves and confusion matrices used in the paper.
 
-## 3. Statistical tests (Nadeau-Bengio corrected paired t-test, Holm correction)
-
-```bash
-python scripts/posthoc_stats.py analyze --results $RESULTS_DIR --engine spark   --out posthoc_spark
-python scripts/posthoc_stats.py analyze --results $RESULTS_DIR --engine sklearn --out posthoc_sklearn
-```
-
-## 4. Gene-count sensitivity sweep (scikit-learn)
-
-```bash
-KS="5 10 20 50 100 300 500 1000" PCS="5 10 20 50 100 200" \
-DATA_PATH=$DATA_PATH bash scripts/run_sweep.sh sweep
-```
-
-## 5. Leave-one-study-out validation (ANOVA K=300, LR and RF)
+## 3. Leave-one-study-out validation (ANOVA K=300, LR and RF)
 
 Run once with no column arguments to print the column names, then rerun with them:
 
@@ -81,29 +52,10 @@ python scripts/loso.py --data nocombat_raw.parquet --status Patient_Status_Study
     --id-col SampleID --label-col label --study-col study
 ```
 
-## 6. Data integrity check
+## 4. Data integrity check
 
 ```bash
 python scripts/verify_data.py --data-path nocombat_raw.parquet --out data_check
 ```
 
-## Repository layout
 
-| Path | Purpose |
-|---|---|
-| `pipeline.py` | Spark MLlib and scikit-learn pipelines, aggregation |
-| `scripts/make_report.py` | both-engine tables and figures |
-| `scripts/posthoc_stats.py` | paired tests with Holm correction |
-| `scripts/run_sweep.sh` | gene-count sensitivity sweep |
-| `scripts/loso.py` | leave-one-study-out validation |
-| `scripts/verify_data.py` | data integrity check |
-| `requirements.txt`, `LICENSE`, `.gitignore` | environment, MIT license, ignored outputs |
-
-## Notes
-
-- Spark was run in standalone mode on one computer, so timing comparisons reflect framework overhead, not multi-node scaling.
-- Results can differ slightly between runs of tree-based models on Spark; seeds fix the data splits.
-
-## License and citation
-
-MIT License (see `LICENSE`). If you use this code, please cite the paper (citation to be added after publication).
