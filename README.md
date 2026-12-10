@@ -56,5 +56,13 @@ python scripts/loso.py --data nocombat_raw.parquet --status Patient_Status_Study
 ```bash
 python scripts/verify_data.py --data-path nocombat_raw.parquet --out data_check
 ```
+OS: UBUNTU 24.04.1 LTS
 
+conda create --name myenv python=3.10
+conda activate spark
+pip install -r requirements.txt
+
+# Contact
+
+Dr Mohsin Sattar, mohsin08@gmail.com
 
