@@ -51,7 +51,6 @@ python scripts/loso.py --data nocombat_raw.parquet --status Patient_Status_Study
 python scripts/loso.py --data nocombat_raw.parquet --status Patient_Status_Study.csv \
     --id-col SampleID --label-col label --study-col study
 ```
-
 ## 4. Data integrity check
 
 ```bash
