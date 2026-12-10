@@ -29,11 +29,6 @@ done
 python pipeline.py --aggregate --output-dir $RESULTS_DIR --data-path $DATA_PATH
 ```
 
-Options: `--engine spark|sklearn` (one engine only), `--seed N` with `--feature-method M` (single run), `--with-sklearn-baseline` (run scikit-learn on the same splits as well).
-Useful environment variables: `K` (selected genes, default 300), `PCA_K` (default 50), `SKIP_LEARNING_CURVES=1`, `SPARK_EXECUTOR_MEMORY`, `SPARK_DRIVER_MEMORY`, `SPARK_SHUFFLE_PARTITIONS`, `CHECKPOINT_DIR`.
-
-Outputs per method/seed: `metrics.json`, `predictions_test.parquet` (Spark in `seed_<S>/`, scikit-learn in `seed_<S>/engine_sklearn/`). The aggregate step writes tables, stability and timing summaries under `$RESULTS_DIR/aggregated/`.
-
 ## 2. Report figures and tables (both engines)
 
 ```bash
@@ -56,13 +51,8 @@ python scripts/loso.py --data nocombat_raw.parquet --status Patient_Status_Study
 ```bash
 python scripts/verify_data.py --data-path nocombat_raw.parquet --out data_check
 ```
-OS: UBUNTU 24.04.1 LTS
 
-conda create --name myenv python=3.10
-conda activate spark
-pip install -r requirements.txt
-
-# Contact
-
+## 4. Contact
+```bash
 Dr Mohsin Sattar, mohsin08@gmail.com
-
+```
